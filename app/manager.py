@@ -1,4 +1,41 @@
 from .database import get_connection
+from datetime import date
+
+
+def validate_description(description):
+
+    if description is None:
+        return None
+
+    if not isinstance(description, str):
+        raise ValueError("Task description must be a string.")
+
+    description = description.strip()
+
+    return description if description else None
+
+
+def validate_due_date(due_date):
+
+    if due_date is None or due_date == "":
+        return None
+
+    if not isinstance(due_date, str):
+        raise ValueError("Due date must be a string in YYYY-MM-DD format.")
+
+    try:
+        parsed_date = date.fromisoformat(due_date)
+
+    except ValueError:
+        raise ValueError("Invalid due date. Use YYYY-MM-DD format.")
+
+    if parsed_date.isoformat() != due_date:
+        raise ValueError("Due date must use YYYY-MM-DD format.")
+
+    return due_date
+
+
+
 
 def add_task(title , description = None , priority = "medium" , due_date = None) :
     
@@ -9,6 +46,8 @@ def add_task(title , description = None , priority = "medium" , due_date = None)
     
     if priority not in allowed_priorities :
         raise ValueError ("Invalid task priority.")
+    description = validate_description(description)
+    due_date = validate_due_date(due_date)
     
     connection = get_connection()
     
@@ -117,8 +156,18 @@ def update_task(task_id , updates) :
         
     if "priority" in updates :
         
-         if updates["priority"] not in ("low", "medium", "high"):
+        if updates["priority"] not in ("low", "medium", "high"):
             raise ValueError("Invalid task priority.")
+        
+    if "description" in updates:
+        updates["description"] = validate_description(
+            updates["description"]
+        )
+
+    if "due_date" in updates:
+        updates["due_date"] = validate_due_date(
+            updates["due_date"]
+        )
 
     set_clause = ", ".join(
         f"{field} = ?" for field in updates
