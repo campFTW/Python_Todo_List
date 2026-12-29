@@ -6,13 +6,22 @@ import type { Priority, Todo } from "@/types/types";
 interface TodoItemProps {
   todo: Todo;
   onToggle: (id: number, nextCompleted: boolean) => Promise<void>;
-  onUpdate: (id: number, data: { title: string; description: string | null; priority: Priority; due_date: string | null }) => Promise<void>;
+  onUpdate: (
+    id: number,
+    data: {
+      title: string;
+      description: string | null;
+      priority: Priority;
+      due_date: string | null;
+    },
+  ) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
 const priorityStyles: Record<Priority, string> = {
   low: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900",
-  medium: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
+  medium:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
   high: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900",
 };
 
@@ -20,10 +29,19 @@ function formatDate(dateStr: string | null): string | null {
   if (!dateStr) return null;
   const d = new Date(dateStr + "T00:00:00");
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
-export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoItemProps) {
+export default function TodoItem({
+  todo,
+  onToggle,
+  onUpdate,
+  onDelete,
+}: TodoItemProps) {
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -96,21 +114,37 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
   const formattedDue = formatDate(todo.due_date);
 
   return (
-    <article className={`rounded-2xl border bg-surface p-4 shadow-sm transition-colors ${completed ? "border-border/70 opacity-80" : "border-border"}`}>
+    <article
+      className={`rounded-2xl border bg-surface p-4 shadow-sm transition-colors ${completed ? "border-border/70 opacity-80" : "border-border"}`}
+    >
       <div className="flex items-start gap-3">
         <button
           type="button"
           onClick={handleToggle}
           disabled={busy || editing}
-          aria-label={completed ? `Mark "${todo.title}" as active` : `Mark "${todo.title}" as completed`}
+          aria-label={
+            completed
+              ? `Mark "${todo.title}" as active`
+              : `Mark "${todo.title}" as completed`
+          }
           aria-pressed={completed}
-          className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border transition-colors ${
+          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
             completed
               ? "border-accent bg-accent text-white"
               : "border-border bg-background text-transparent hover:border-accent"
           } disabled:cursor-not-allowed disabled:opacity-60`}
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M20 6 9 17l-5-5" />
           </svg>
         </button>
@@ -119,11 +153,15 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
           {!editing ? (
             <>
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className={`text-sm font-semibold leading-6 ${completed ? "text-muted line-through decoration-muted/50" : "text-foreground"}`}>
+                <h3
+                  className={`text-sm font-semibold leading-6 ${completed ? "text-muted line-through decoration-muted/50" : "text-foreground"}`}
+                >
                   {todo.title}
                 </h3>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${priorityStyles[todo.priority]}`}>
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${priorityStyles[todo.priority]}`}
+                  >
                     {todo.priority}
                   </span>
                   {completed && (
@@ -135,7 +173,9 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
               </div>
 
               {todo.description && (
-                <p className={`mt-1 whitespace-pre-wrap text-sm ${completed ? "text-muted/80" : "text-muted"}`}>
+                <p
+                  className={`mt-1 whitespace-pre-wrap text-sm ${completed ? "text-muted/80" : "text-muted"}`}
+                >
                   {todo.description}
                 </p>
               )}
@@ -144,7 +184,17 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                   {formattedDue && (
                     <span className="inline-flex items-center gap-1.5">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <rect x="3" y="4" width="18" height="18" rx="2" />
                         <path d="M16 2v4M8 2v4M3 10h18" />
                       </svg>
@@ -158,7 +208,10 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => { setEditing(true); setError(null); }}
+                      onClick={() => {
+                        setEditing(true);
+                        setError(null);
+                      }}
                       disabled={busy}
                       className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:opacity-60"
                     >
@@ -175,7 +228,9 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-muted">Delete this task?</span>
+                    <span className="text-xs text-muted">
+                      Delete this task?
+                    </span>
                     <button
                       type="button"
                       onClick={handleDelete}
@@ -199,7 +254,12 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
           ) : (
             <form onSubmit={handleSave} className="space-y-3">
               <div>
-                <label htmlFor={`edit-title-${todo.id}`} className="mb-1 block text-xs font-medium text-muted">Title</label>
+                <label
+                  htmlFor={`edit-title-${todo.id}`}
+                  className="mb-1 block text-xs font-medium text-muted"
+                >
+                  Title
+                </label>
                 <input
                   id={`edit-title-${todo.id}`}
                   type="text"
@@ -211,7 +271,12 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
                 />
               </div>
               <div>
-                <label htmlFor={`edit-desc-${todo.id}`} className="mb-1 block text-xs font-medium text-muted">Description</label>
+                <label
+                  htmlFor={`edit-desc-${todo.id}`}
+                  className="mb-1 block text-xs font-medium text-muted"
+                >
+                  Description
+                </label>
                 <textarea
                   id={`edit-desc-${todo.id}`}
                   value={description}
@@ -224,7 +289,12 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor={`edit-priority-${todo.id}`} className="mb-1 block text-xs font-medium text-muted">Priority</label>
+                  <label
+                    htmlFor={`edit-priority-${todo.id}`}
+                    className="mb-1 block text-xs font-medium text-muted"
+                  >
+                    Priority
+                  </label>
                   <select
                     id={`edit-priority-${todo.id}`}
                     value={priority}
@@ -238,7 +308,12 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
                   </select>
                 </div>
                 <div>
-                  <label htmlFor={`edit-due-${todo.id}`} className="mb-1 block text-xs font-medium text-muted">Due date</label>
+                  <label
+                    htmlFor={`edit-due-${todo.id}`}
+                    className="mb-1 block text-xs font-medium text-muted"
+                  >
+                    Due date
+                  </label>
                   <input
                     id={`edit-due-${todo.id}`}
                     type="date"
@@ -272,7 +347,9 @@ export default function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoIte
       </div>
 
       {error && (
-        <p className="mt-3 text-sm text-danger" role="alert">{error}</p>
+        <p className="mt-3 text-sm text-danger" role="alert">
+          {error}
+        </p>
       )}
     </article>
   );
